@@ -3,6 +3,9 @@ linters:
   exclusions:
     # Same exclusions as the golangci-lint v1 defaults
     presets:
+      - comments
+      - common-false-positives
+      - legacy
       - std-error-handling
   settings:
     staticcheck:
