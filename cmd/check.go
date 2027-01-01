@@ -136,7 +136,8 @@ func checkFile(fileName string, isSilent bool) bool {
 		return false
 	}
 
-	if len(records) < 2 {
+	// The header has already been read, so records only holds data lines
+	if len(records) < 1 {
 		fmt.Printf("No data available after the header\n")
 		return false
 	}
@@ -151,27 +152,25 @@ func checkFile(fileName string, isSilent bool) bool {
 
 	//Check the loaded data
 	for i, dataLine := range records {
-		//Skip header line as it has already been checked
-		if i == 0 {
-			continue
-		}
+		//Line number in the file: lines start at 1 and the first one is the header
+		lineNumber := i + 2
 		for ii, column := range dataLine {
 			//check the GitHub user (first columns)
 			if ii == 0 {
 				if !(len(column) < 40 && len(column) > 0 && name_exp.MatchString(column)) {
 					if column != "deleted_user" {
-						fmt.Printf("User \"%s\" at line %d does not follow GitHub rules\n", column, i)
+						fmt.Printf("User \"%s\" at line %d does not follow GitHub rules\n", column, lineNumber)
 						return false
 					}
 				}
 			} else {
 				// check the other columns is an integer (we don't check the sign)
 				if data_value, err := strconv.Atoi(column); err != nil {
-					fmt.Printf("Value \"%s\" at line %d (column %d) isn't an integer\n", column, i, ii)
+					fmt.Printf("Value \"%s\" at line %d (column %d) isn't an integer\n", column, lineNumber, ii)
 					return false
 				} else {
 					if data_value < 0 {
-						fmt.Printf("Value \"%s\" at line %d (column %d) is negative\n", column, i, ii)
+						fmt.Printf("Value \"%s\" at line %d (column %d) is negative\n", column, lineNumber, ii)
 						return false
 					}
 				}
@@ -181,7 +180,7 @@ func checkFile(fileName string, isSilent bool) bool {
 
 	if isVerboseCheck {
 		fmt.Println("  - Number of data columns match header columns.")
-		fmt.Printf("  - Records have a valid GitHub username and number of submitted PRs. (%d data records)\n", len(records)-1)
+		fmt.Printf("  - Records have a valid GitHub username and number of submitted PRs. (%d data records)\n", len(records))
 	}
 
 	if !isSilent {

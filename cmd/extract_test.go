@@ -102,6 +102,21 @@ func Test_getBoundaries(t *testing.T) {
 			1, 14, "2022-01", "2023-02",
 		},
 		{
+			"Specify end month - fewer months before it than requested",
+			args{records: records_1, endMonthStr: "2022-03", months: 12, offset: 0},
+			1, 3, "2022-01", "2022-03",
+		},
+		{
+			"Specify end month - one month fewer than requested",
+			args{records: records_1, endMonthStr: "2022-03", months: 4, offset: 0},
+			1, 3, "2022-01", "2022-03",
+		},
+		{
+			"Offset leaves fewer months than requested",
+			args{records: records_1, endMonthStr: "latest", months: 12, offset: 10},
+			1, 6, "2022-01", "2022-06",
+		},
+		{
 			"Specify end month - end month not found",
 			args{records: records_1, endMonthStr: "2023-08", months: 12, offset: 0},
 			5, 16, "2022-05", "2023-04",
