@@ -1,0 +1,16 @@
+version: "2"
+linters:
+  exclusions:
+    # Same exclusions as the golangci-lint v1 defaults
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+  settings:
+    staticcheck:
+      # Style checks (ST) and quick fixes (QF) were not part of the v1 defaults
+      checks:
+        - all
+        - -ST*
+        - -QF*
