@@ -23,6 +23,9 @@ package cmd
 
 import (
 	"bytes"
+	"io"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -375,3 +378,54 @@ func Test_ExecuteExtractWithInvalidEndMonth_mustFail(t *testing.T) {
 }
 
 //TODO: integration test for CSV output
+
+func Test_ExecuteExtractToCSV_integrationTest(t *testing.T) {
+	testOutputFilename := filepath.Join(t.TempDir(), "extract_output.csv")
+
+	rootCmd.SetOut(new(bytes.Buffer))
+	rootCmd.SetErr(new(bytes.Buffer))
+	rootCmd.SetArgs([]string{"extract", "../test_data/overview.csv", "--month=2022-12", "--period=12", "--topSize=8", "--history=false", "--type=submitters", "--out=" + testOutputFilename})
+
+	assert.NoError(t, rootCmd.Execute(), "Unexpected failure")
+	assertSameContent(t, "../test_data/extract-submitters_reference_output.csv", testOutputFilename)
+}
+
+func Test_extractData_boundaries(t *testing.T) {
+	tests := []struct {
+		name        string
+		endMonth    string
+		offset      int
+		wantResult  bool
+		wantEndDate string
+	}{
+		{"explicit month", "2022-12", 0, true, "2022-12"},
+		{"explicit month with offset", "2022-12", 3, true, "2022-09"},
+		{"latest with offset", "latest", 3, true, "2023-01"},
+		{"month not in the dataset", "2024-01", 0, false, ""},
+		{"month not in the dataset with offset", "2024-01", 3, false, ""},
+		{"explicit month with offset before the dataset", "2022-12", 100, false, ""},
+		{"latest with offset before the dataset", "latest", 100, false, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result, endDate, _ := extractData("../test_data/short_overview.csv", 7, tt.endMonth, 12, tt.offset, InputTypeSubmitters, false)
+			assert.Equal(t, tt.wantResult, result)
+			assert.Equal(t, tt.wantEndDate, endDate)
+		})
+	}
+}
+
+func Test_extractData_reportsNumberOfMonths(t *testing.T) {
+	reader, writer, err := os.Pipe()
+	assert.NoError(t, err)
+	originalStdout := os.Stdout
+	os.Stdout = writer
+	result, _, _ := extractData("../test_data/short_overview.csv", 7, "latest", 12, 0, InputTypeSubmitters, false)
+	os.Stdout = originalStdout
+	assert.NoError(t, writer.Close())
+
+	output, err := io.ReadAll(reader)
+	assert.NoError(t, err)
+	assert.True(t, result)
+	assert.Equal(t, "Accumulating data between 2022-05 and 2023-04 (12 months)\n", string(output))
+}

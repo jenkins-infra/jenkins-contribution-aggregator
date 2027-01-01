@@ -23,6 +23,7 @@ package cmd
 
 import (
 	"bytes"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -285,3 +286,25 @@ func Test_ExecuteSubmitterCompareWithHistory_integrationTest(t *testing.T) {
 }
 
 //TODO: validate CSV output
+
+func Test_ExecuteCompareToCSVWithExplicitMonth_integrationTest(t *testing.T) {
+	testOutputFilename := filepath.Join(t.TempDir(), "compare_output.csv")
+
+	rootCmd.SetOut(new(bytes.Buffer))
+	rootCmd.SetErr(new(bytes.Buffer))
+	rootCmd.SetArgs([]string{"compare", "../test_data/overview.csv", "--month=2022-12", "--period=12", "--topSize=9", "--compare=3", "--history=false", "--type=submitters", "--out=" + testOutputFilename})
+
+	assert.NoError(t, rootCmd.Execute(), "Unexpected failure")
+	assertSameContent(t, "../test_data/compare-submitters_reference_output.csv", testOutputFilename)
+}
+
+func Test_ExecuteCompareBeforeDataset_mustFail(t *testing.T) {
+	testOutputFilename := filepath.Join(t.TempDir(), "compare_output.csv")
+
+	rootCmd.SetOut(new(bytes.Buffer))
+	rootCmd.SetErr(new(bytes.Buffer))
+	rootCmd.SetArgs([]string{"compare", "../test_data/overview.csv", "--month=latest", "--period=12", "--topSize=8", "--compare=100", "--history=false", "--type=submitters", "--out=" + testOutputFilename})
+
+	assert.Error(t, rootCmd.Execute(), "Comparing with a month before the dataset should fail")
+	assert.NoFileExists(t, testOutputFilename)
+}
