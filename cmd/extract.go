@@ -199,20 +199,22 @@ func extractData(inputFilename string, topSize int, endMonth string, period int,
 		return false, "", nil
 	}
 
-	firstDataColumn, lastDataColumn, oldestDate, mostRecentDate := getBoundaries(records, endMonth, period, offset)
+	if strings.ToUpper(endMonth) != "LATEST" && searchStringMonth(records[0], endMonth) == -1 {
+		log.Printf("Month \"%s\" is not available in \"%s\"\n", endMonth, inputFilename)
+		return false, "", nil
+	}
 
-	if strings.ToUpper(endMonth) != "LATEST" {
-		if endMonth != mostRecentDate {
-			log.Printf("Unexpected error computing boundaries (\"%s\" != \"%s\"\n", endMonth, mostRecentDate)
-			return false, "", nil
-		}
+	firstDataColumn, lastDataColumn, oldestDate, mostRecentDate := getBoundaries(records, endMonth, period, offset)
+	if mostRecentDate == "" {
+		// The offset goes back before the first month. getBoundaries has already reported it
+		return false, "", nil
 	}
 
 	//We need to make that information available to caller
 	real_endDate = mostRecentDate
 
-	fmt.Printf("Accumulating data between %s and  %s (columns %d and %d)\n",
-		oldestDate, mostRecentDate, firstDataColumn, lastDataColumn)
+	fmt.Printf("Accumulating data between %s and %s (%d months)\n",
+		oldestDate, mostRecentDate, lastDataColumn-firstDataColumn+1)
 
 	//Slice that will contain all the totalized records
 	var new_output_slice []totalized_record

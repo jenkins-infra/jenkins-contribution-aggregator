@@ -794,3 +794,13 @@ func Test_get_columnsWidth(t *testing.T) {
 		})
 	}
 }
+
+// Checks that the generated file is identical to the reference file, including its length.
+func assertSameContent(t *testing.T, referenceFileName string, generatedFileName string) {
+	t.Helper()
+	want, err := os.ReadFile(referenceFileName)
+	assert.NoError(t, err)
+	got, err := os.ReadFile(generatedFileName)
+	assert.NoError(t, err)
+	assert.Equal(t, string(want), string(got))
+}
