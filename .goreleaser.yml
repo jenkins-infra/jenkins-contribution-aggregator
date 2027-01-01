@@ -29,6 +29,31 @@ builds:
     - -s -w -X github.com/jenkins-infra/jenkins-contribution-aggregator/cmd.date={{.Date}}
     - -s -w -X github.com/jenkins-infra/jenkins-contribution-aggregator/cmd.builtBy=goReleaser
 
+# Release notes, grouped by the type given in the commit title (conventional commits)
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - '^Merge (pull request|branch|remote-tracking branch) '
+  groups:
+    - title: New features
+      regexp: '^.*?feat(\([^)]+\))?!?:.+$'
+      order: 0
+    - title: Bug fixes
+      regexp: '^.*?fix(\([^)]+\))?!?:.+$'
+      order: 1
+    - title: Documentation
+      regexp: '^.*?docs?(\([^)]+\))?!?:.+$'
+      order: 2
+    - title: Dependency updates
+      regexp: '^.*?(Bump .+ from .+ to .+|(chore|build)\(deps[^)]*\)!?:.+)$'
+      order: 3
+    - title: Build and CI
+      regexp: '^.*?(build|ci)(\([^)]+\))?!?:.+$'
+      order: 4
+    - title: Other changes
+      order: 999
+
 # See Goreleaser documentation at https://goreleaser.com/customization/homebrew/ for
 # more details.
 brews:
