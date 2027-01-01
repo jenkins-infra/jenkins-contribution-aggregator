@@ -33,7 +33,7 @@ the `test_data` directory.
 
 The first line of the csv contains the names of the different columns. The first column is the contributor's
 name (generally an empty column name). The following columns, containing the number of submitted pull requests 
-for a given month, are labeled as `"MM-YYYY"`. The items are separated by a comma (`,`). There are no spaces
+for a given month, are labeled as `"YYYY-MM"`. The items are separated by a comma (`,`). There are no spaces
 
 The contributor name must be entered between quotes. The number of PR is a plain integer number.
 

@@ -15,15 +15,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v4
         with:
-          go-version: '^1.24.0'
+          go-version: '^1.20.6'
 
       - name: Check out code
         uses: actions/checkout@v3
 
       - name: Lint Go Code with golangci-lint
-        uses: golangci/golangci-lint-action@v6
+        uses: golangci/golangci-lint-action@v10.0.0
+        with:
+          version: v2.16
         
       - name: Vet Go Code
         run: |
@@ -34,9 +36,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v4
         with:
-          go-version: '^1.25.0'
+          go-version: '^1.20.6'
 
       - name: Check out code
         uses: actions/checkout@v3
@@ -58,18 +60,20 @@ jobs:
     needs: [lint, test]
     steps:
     - uses: actions/checkout@v3
-    - uses: actions/setup-go@v5
+    - uses: actions/setup-go@v4
       with:
-        go-version: '^1.25.0'
+        go-version: '^1.20.6'
     - run: go mod download
     - name: Validates GO releaser config
       uses: goreleaser/goreleaser-action@v4
       with:
         distribution: goreleaser
+        version: '~> v1'
         args: check
     - name: Run GoReleaser
       uses: goreleaser/goreleaser-action@v4
       with:
-        distribution: goreleaser      
+        distribution: goreleaser
+        version: '~> v1'
         args: release --snapshot --skip=publish --clean
 
