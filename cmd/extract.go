@@ -336,6 +336,11 @@ func getBoundaries(records [][]string, endMonthStr string, period int, offset in
 		startColumn = 1
 	} else {
 		startColumn = (endColumn - period) + 1
+		// Column 0 holds the user names, so the data can't start before column 1
+		if startColumn < 1 {
+			fmt.Printf("Warning: only %d month(s) available up to %s, instead of the %d requested\n", endColumn, records[0][endColumn], period)
+			startColumn = 1
+		}
 	}
 
 	startMonth = records[0][startColumn]

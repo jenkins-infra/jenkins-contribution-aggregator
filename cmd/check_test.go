@@ -82,6 +82,30 @@ func Test_checkFile(t *testing.T) {
 			false,
 		},
 		{
+			"bad value in first data row",
+			args{
+				fileName: "../test_data/bad_first_data_row.csv",
+				isSilent: false,
+			},
+			false,
+		},
+		{
+			"single data row",
+			args{
+				fileName: "../test_data/single_data_row.csv",
+				isSilent: false,
+			},
+			true,
+		},
+		{
+			"no data row",
+			args{
+				fileName: "../test_data/noData_overview.csv",
+				isSilent: false,
+			},
+			false,
+		},
+		{
 			"file not found",
 			args{
 				fileName: "../test_data/blaah.csv",
